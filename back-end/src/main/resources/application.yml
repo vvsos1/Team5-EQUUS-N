@@ -35,5 +35,13 @@ server:
         name: JSESSIONID
 
 logging:
+  logback:
+    rollingpolicy:
+      file-name-pattern: ${LOG_FILE}.%d{yyyy-MM-dd}.%i.log
+      clean-history-on-start: false
+      max-history: 30
+  file:
+    name: logs/app.log
   level:
+    root: INFO
     org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG
