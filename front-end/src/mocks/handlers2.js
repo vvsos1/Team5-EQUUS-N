@@ -16,8 +16,9 @@ import {
   teamResponse,
   retrospectResponse,
 } from './mockData2';
+import {backendUrl} from "../constants/domain.js";
 
-const BASE_URL = 'https://api.feedhanjum.com';
+const BASE_URL = backendUrl;
 
 export const handlers2 = [
   // 인증

@@ -1,6 +1,7 @@
 import { showToast } from '../utility/handleToast';
+import {backendUrl} from "../constants/domain.js";
 
-const BASE_URL = 'https://api.feedhanjum.com';
+const BASE_URL = backendUrl;
 
 /**
  * @typedef {Object} RequestOptions

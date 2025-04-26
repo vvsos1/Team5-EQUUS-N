@@ -9,8 +9,9 @@ import {
   prefers,
   objectivesByUser,
 } from './mockData';
+import {backendUrl} from "../constants/domain.js";
 
-const BASE_URL = 'https://api.feedhanjum.com';
+const BASE_URL = backendUrl;
 
 export const handlers = [
   // 팀 목록 조회
