@@ -30,9 +30,19 @@ if [[ -z "$database_secret" ]]; then
     sudo k3s kubectl -n feedhanjum create secret generic postgres-credentials --from-env-file=/dev/stdin
 fi
 
+grafana_secret=$(sudo k3s kubectl -n feedhanjum get secret grafana-credentials --ignore-not-found -o name)
+if [[ -z "$grafana_secret" ]]; then
+  grafana_admin_password=$(openssl rand -hex 24)
+  printf 'admin-password=%s\n' "$grafana_admin_password" |
+    sudo k3s kubectl -n feedhanjum create secret generic grafana-credentials --from-env-file=/dev/stdin
+fi
+
 sudo k3s kubectl apply -k deploy/lan
 sudo k3s kubectl -n feedhanjum rollout status deployment/postgres --timeout=300s
 sudo k3s kubectl -n feedhanjum rollout status deployment/pgbouncer --timeout=180s
 sudo k3s kubectl -n feedhanjum rollout restart deployment/backend deployment/frontend
 sudo k3s kubectl -n feedhanjum rollout status deployment/backend --timeout=300s
 sudo k3s kubectl -n feedhanjum rollout status deployment/frontend --timeout=180s
+for deployment in otel-collector loki mimir tempo grafana; do
+  sudo k3s kubectl -n feedhanjum rollout status "deployment/$deployment" --timeout=300s
+done

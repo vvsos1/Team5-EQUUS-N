@@ -45,7 +45,7 @@ public class WebPushService {
         webPushSubscription.updateSubscriber(member);
 
         subscriptionRepository.save(webPushSubscription);
-        log.info("Web push subscription saved: {} {}", member.getName(), subscription);
+        log.info("Web push subscription saved");
     }
 
 
@@ -62,15 +62,15 @@ public class WebPushService {
         for (WebPushSubscription subscription : subscriptions) {
             sendPushMessage(subscription.getSubscription(), message)
                     .thenAcceptAsync(response -> {
-                        log.info("Push message sent to {}: {}", subscriber.getName(), response);
+                        log.info("Web push response: {}", response.getStatusCode());
                         if (response.getStatusCode() == 410) {
                             // 구독 정보 만료
-                            log.info("Subscription deletded. expired: {}", subscription);
+                            log.info("Deleting expired web push subscription");
                             subscriptionRepository.delete(subscription);
                         }
                     })
                     .exceptionally(e -> {
-                        log.info("Failed to send push message to {}", subscriber.getName(), e);
+                        log.info("Web push delivery failed", e);
                         return null;
                     });
         }

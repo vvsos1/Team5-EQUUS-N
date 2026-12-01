@@ -52,3 +52,5 @@ management:
 logging:
   file:
     name: /tmp/feedhanjum.log
+  level:
+    org.springframework.web.filter.CommonsRequestLoggingFilter: "OFF"

@@ -24,7 +24,7 @@ public class EmailService {
     @Async
     public void sendCodeToMail(String to, String title, String type, String code, Integer expireMinutes) {
         try {
-            log.info("email to: {}, type:{}, code:{}", to, type, code);
+            log.info("Sending verification email: {}", type);
 
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");

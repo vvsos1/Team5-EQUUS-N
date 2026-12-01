@@ -1,5 +1,6 @@
 import { showToast } from '../utility/handleToast';
 import {backendUrl} from "../constants/domain.js";
+import { fetchApi } from '../telemetry';
 
 const BASE_URL = backendUrl;
 
@@ -39,7 +40,7 @@ const request = async (method, url, params = {}, body) => {
     queryString ? `${BASE_URL}${url}?${queryString}` : `${BASE_URL}${url}`;
 
   try {
-    const response = await fetch(fullUrl, options);
+    const response = await fetchApi(fullUrl, options);
     if (!response.ok) {
       // TODO: 커스텀 에러 객체 만들어서 처리
       throw new CustomError(response.status, await response.text());

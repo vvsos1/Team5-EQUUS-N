@@ -1,0 +1,90 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+receivers:
+  otlp/backend:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+  otlp/browser:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4319
+        max_request_body_size: 262144
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 384
+    spike_limit_mib: 96
+  resource/browser:
+    attributes:
+      - key: service.name
+        value: feedhanjum-frontend
+        action: upsert
+      - key: service.namespace
+        action: delete
+  filter/probes:
+    error_mode: ignore
+    trace_conditions:
+      - 'span.attributes["http.route"] == "/actuator/health/liveness"'
+      - 'span.attributes["http.route"] == "/actuator/health/readiness"'
+      - 'span.attributes["url.path"] == "/actuator/health/liveness"'
+      - 'span.attributes["url.path"] == "/actuator/health/readiness"'
+  transform/minimize:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - delete_key(span.attributes, "url.full")
+          - delete_key(span.attributes, "url.query")
+          - delete_key(span.attributes, "url.path")
+          - delete_key(span.attributes, "http.url")
+          - delete_key(span.attributes, "http.target")
+          - delete_key(span.attributes, "db.statement")
+          - delete_key(span.attributes, "db.query.text")
+      - context: spanevent
+        statements:
+          - delete_key(spanevent.attributes, "exception.message")
+          - delete_key(spanevent.attributes, "exception.stacktrace")
+    log_statements:
+      - context: log
+        statements:
+          - delete_key(log.attributes, "exception.message")
+          - delete_key(log.attributes, "exception.stacktrace")
+  batch: {}
+exporters:
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+  otlp_http/mimir:
+    endpoint: http://mimir:9009/otlp
+  otlp_grpc/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp/backend]
+      processors: [memory_limiter, filter/probes, transform/minimize, batch]
+      exporters: [otlp_grpc/tempo]
+    traces/browser:
+      receivers: [otlp/browser]
+      processors: [memory_limiter, resource/browser, transform/minimize, batch]
+      exporters: [otlp_grpc/tempo]
+    metrics:
+      receivers: [otlp/backend]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/mimir]
+    metrics/browser:
+      receivers: [otlp/browser]
+      processors: [memory_limiter, resource/browser, batch]
+      exporters: [otlp_http/mimir]
+    logs:
+      receivers: [otlp/backend]
+      processors: [memory_limiter, transform/minimize, batch]
+      exporters: [otlp_http/loki]
+    logs/browser:
+      receivers: [otlp/browser]
+      processors: [memory_limiter, resource/browser, transform/minimize, batch]
+      exporters: [otlp_http/loki]

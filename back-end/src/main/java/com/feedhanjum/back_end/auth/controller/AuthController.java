@@ -133,7 +133,7 @@ public class AuthController {
     public ResponseEntity<Void> verifySignupEmailToken(HttpSession session, @Valid @RequestBody SignupEmailVerifyRequest request) {
         authService.validateSignupToken(request.email(), request.code());
         session.setAttribute(SessionConst.SIGNUP_TOKEN_VERIFIED_EMAIL, request.email());
-        log.info("email signup token verification success. email: {}, token: {}", request.email(), request.code());
+        log.info("Email signup token verified");
         return ResponseEntity.noContent().build();
     }
 
@@ -218,7 +218,7 @@ public class AuthController {
         }
 
         GoogleSignupToken signupToken = loginResult.googleSignupToken();
-        log.info("generate google signup token with email {} and code: {}", signupToken.getEmail(), signupToken.getCode());
+        log.info("Google signup token generated");
         return ResponseEntity.ok(GoogleLoginResponse.signupRequired(signupToken));
     }
 

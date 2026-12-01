@@ -33,3 +33,31 @@ sudo ufw delete allow in on wlx588694f07974 from 172.30.1.40 to 172.30.1.84 port
 ```
 
 `feedhanjum` 네임스페이스에는 애플리케이션, 내부 전용 Service, 검증용 데이터가 있다. PostgreSQL PVC는 노드의 로컬 스토리지에 있다. 기존 MySQL 배포에서 전환한 경우 PostgreSQL과 백엔드를 검증한 뒤 사용하지 않는 MySQL 리소스를 정리한다. 기존 데이터가 있다면 삭제 전에 별도로 백업하거나 이전한다.
+
+## 관측성
+
+Java OpenTelemetry SDK는 LAN 백엔드 컨테이너에서 Java agent를 통해 실행된다. 브라우저 JavaScript SDK는 동일 출처 API의 응답 시간과 트레이스, 네트워크·런타임 오류를 수집한다. API 트레이스는 `traceparent`로 백엔드와 연결된다. 브라우저는 프런트엔드 프록시의 `/telemetry/v1/` 경로로 전송하고, 백엔드는 클러스터 안에서 Collector로 직접 보낸다.
+
+Collector는 메트릭을 Mimir, 로그를 Loki, 트레이스를 Tempo에 쓴다. 세 저장소에는 7일 보존 설정이 적용되며 데이터와 Grafana 상태는 로컬 PVC를 사용한다. Grafana의 데이터 소스, Feedhanjum 대시보드, 알림 규칙은 `deploy/lan/observability`에서 수정하고 같은 배포 스크립트로 적용한다.
+
+서버의 SSH 셸에서 아래를 실행하면 Grafana 관리자 암호를 볼 수 있다.
+
+```bash
+sudo k3s kubectl -n feedhanjum get secret grafana-credentials -o jsonpath='{.data.admin-password}' | base64 -d
+printf '\n'
+```
+
+Windows에서 Grafana를 검증할 때는 서버에서 임시 포트를 해당 PC에만 연다.
+
+```bash
+sudo ufw allow in on wlx588694f07974 from 172.30.1.40 to 172.30.1.84 port 13000 proto tcp
+sudo k3s kubectl -n feedhanjum port-forward --address 172.30.1.84 svc/grafana 13000:3000
+```
+
+`http://172.30.1.84:13000`에 `admin`으로 로그인한다. 다른 창에서 피드한줌 UI를 사용해 실제 API 요청을 만든 뒤 Grafana의 **Feedhanjum Overview**와 **Alerting → Alert rules**를 확인한다. 메트릭이 표시되기까지 두 번 이상의 수집 주기가 걸릴 수 있다. 알림 상태는 Grafana에서 확인할 수 있다. 외부 알림 전송에는 별도 Grafana contact point와 notification policy가 필요하다.
+
+검증이 끝나면 포트 포워딩을 종료하고 임시 규칙을 지운다.
+
+```bash
+sudo ufw delete allow in on wlx588694f07974 from 172.30.1.40 to 172.30.1.84 port 13000 proto tcp
+```

@@ -3,7 +3,7 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-ENV VITE_BACKEND_URL="" VITE_FRONTEND_URL=""
+ENV VITE_BACKEND_URL="" VITE_FRONTEND_URL="" VITE_OTLP_PATH="/telemetry"
 RUN npm run build
 
 FROM nginx:stable-alpine

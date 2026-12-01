@@ -1,0 +1,120 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: Feedhanjum health
+    folder: Feedhanjum
+    interval: 30s
+    rules:
+      - uid: feedhanjum-backend-silent
+        title: Backend telemetry missing
+        condition: B
+        for: 2m
+        noDataState: NoData
+        execErrState: Error
+        annotations:
+          summary: No backend JVM metric has arrived for at least three minutes.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: feedhanjum-mimir
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: feedhanjum-mimir
+              expr: 'sum(absent_over_time(jvm_memory_used{job="feedhanjum-backend"}[3m])) or vector(0)'
+              instant: true
+              range: false
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+      - uid: feedhanjum-backend-errors
+        title: API server error rate high
+        condition: B
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        annotations:
+          summary: API 5xx rate is above 5% for sustained traffic.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: feedhanjum-mimir
+            model:
+              refId: A
+              datasource:
+                type: prometheus
+                uid: feedhanjum-mimir
+              expr: '(sum(rate(http_server_request_duration_count{job="feedhanjum-backend",http_route!~"/actuator/.*",http_response_status_code=~"5.."}[5m])) or vector(0)) / clamp_min((sum(rate(http_server_request_duration_count{job="feedhanjum-backend",http_route!~"/actuator/.*"}[5m])) or vector(0)), 0.1)'
+              instant: true
+              range: false
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.05]
+      - uid: feedhanjum-browser-network
+        title: Browser API connection failures
+        condition: B
+        for: 2m
+        noDataState: NoData
+        execErrState: Error
+        annotations:
+          summary: At least three browser API connection failures were observed in the last five minutes.
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: feedhanjum-loki
+            model:
+              refId: A
+              datasource:
+                type: loki
+                uid: feedhanjum-loki
+              expr: 'sum(count_over_time({service_name="feedhanjum-frontend"} |= "API connection failed" [5m])) or vector(0)'
+              queryType: instant
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              type: threshold
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [2]

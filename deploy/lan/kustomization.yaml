@@ -5,7 +5,26 @@ resources:
   - namespace.yaml
   - apps.yaml
   - dependencies.yaml
+  - observability/stack.yaml
 configMapGenerator:
   - name: postgres-init
     files:
       - 10-feedhanjum.sql=postgres-init.sql
+  - name: otel-config
+    files:
+      - config.yaml=observability/collector.yaml
+  - name: loki-config
+    files:
+      - config.yaml=observability/loki.yaml
+  - name: mimir-config
+    files:
+      - config.yaml=observability/mimir.yaml
+  - name: tempo-config
+    files:
+      - config.yaml=observability/tempo.yaml
+  - name: grafana-provisioning
+    files:
+      - datasources.yaml=observability/grafana-datasources.yaml
+      - dashboards.yaml=observability/grafana-dashboards.yaml
+      - alerts.yaml=observability/grafana-alerts.yaml
+      - overview.json=observability/grafana-overview.json

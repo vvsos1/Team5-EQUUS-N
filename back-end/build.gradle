@@ -13,6 +13,7 @@ java {
 }
 
 configurations {
+    otelAgent
     compileOnly {
         extendsFrom annotationProcessor
     }
@@ -23,6 +24,7 @@ repositories {
 }
 
 dependencies {
+    otelAgent('io.opentelemetry.javaagent:opentelemetry-javaagent:2.34.0') { transitive = false }
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     annotationProcessor platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     implementation platform('org.springframework.ai:spring-ai-bom:2.1.0')
@@ -77,4 +79,10 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+tasks.register('copyOtelAgent', Copy) {
+    from configurations.otelAgent
+    into layout.buildDirectory.dir('otel')
+    rename { 'opentelemetry-javaagent.jar' }
 }
