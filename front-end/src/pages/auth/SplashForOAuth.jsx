@@ -1,4 +1,4 @@
-import Lottie from 'lottie-react';
+import Lottie from 'lottie-react/build/index.es.js';
 import logoLottie from '../../assets/lotties/logo.json';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGoogleLogin } from '../../api/useAuth';
