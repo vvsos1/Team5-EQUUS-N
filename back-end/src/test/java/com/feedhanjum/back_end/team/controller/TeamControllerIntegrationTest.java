@@ -1,9 +1,9 @@
 package com.feedhanjum.back_end.team.controller;
 
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.feedhanjum.back_end.core.event.EventPublisher;
 import com.feedhanjum.back_end.feedback.domain.FeedbackType;
 import com.feedhanjum.back_end.member.controller.dto.MemberResponse;
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -87,7 +87,7 @@ public class TeamControllerIntegrationTest {
     class CreateTeam {
         @Test
         @DisplayName("성공 시 201")
-        void test1() throws JsonProcessingException {
+        void test1() throws JacksonException {
             // given
             Member leader = member1;
             LocalDate startDate = LocalDate.now();
@@ -122,7 +122,7 @@ public class TeamControllerIntegrationTest {
     class UpdateTeamInfo {
         @Test
         @DisplayName("성공 시 200")
-        void test1() throws JsonProcessingException {
+        void test1() throws JacksonException {
             // given
             Member leader = member1;
             Team team = createTeamWithoutId("teamUpdate", leader);
@@ -155,7 +155,7 @@ public class TeamControllerIntegrationTest {
 
         @Test
         @DisplayName("팀장이 아닌 사용자가 요청한 경우 403")
-        void test2() throws JsonProcessingException {
+        void test2() throws JacksonException {
             // given
             Member leader = member1;
             Member nonLeader = member2;
@@ -176,7 +176,7 @@ public class TeamControllerIntegrationTest {
 
         @Test
         @DisplayName("존재하지 않는 팀 정보를 수정하려는 경우 404")
-        void test3() throws JsonProcessingException {
+        void test3() throws JacksonException {
             // given
             Member leader = member1;
 
@@ -573,7 +573,7 @@ public class TeamControllerIntegrationTest {
     class DelegateLeader {
         @Test
         @DisplayName("성공 시 200")
-        void test1() throws JsonProcessingException {
+        void test1() throws JacksonException {
             // given
             Member leader = member1;
             Member newLeader = member2;
@@ -596,7 +596,7 @@ public class TeamControllerIntegrationTest {
 
         @Test
         @DisplayName("팀장이 아닌 사용자가 요청한 경우 403")
-        void test2() throws JsonProcessingException {
+        void test2() throws JacksonException {
             // given
             Member leader = member1;
             Member nonLeader = member2;
@@ -621,7 +621,7 @@ public class TeamControllerIntegrationTest {
 
         @Test
         @DisplayName("존재하지 않는 팀 또는 팀원에 대한 요청인 경우 404")
-        void test3() throws JsonProcessingException {
+        void test3() throws JacksonException {
             // given
             Member leader = member1;
             teamRepository.save(createTeamWithoutId("team1", leader));

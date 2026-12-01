@@ -9,7 +9,8 @@ import org.apache.catalina.connector.Connector;
 import org.apache.tomcat.util.descriptor.web.SecurityCollection;
 import org.apache.tomcat.util.descriptor.web.SecurityConstraint;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
@@ -25,7 +26,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     private final CorsProperties corsProperties;
 
-    @Value("${server.http.port}")
+    @Value("${server.http.port:8081}")
     private int httpPort;
 
     @Value("${server.port}")
@@ -71,6 +72,7 @@ public class WebConfig implements WebMvcConfigurer {
     }
 
     @Bean
+    @ConditionalOnProperty(name = "server.http.redirect-to-https", havingValue = "true", matchIfMissing = true)
     public TomcatServletWebServerFactory tomcatServletWebServerFactory() {
         TomcatServletWebServerFactory tomcatServletWebServerFactory = new TomcatServletWebServerFactory() {
             @Override
@@ -83,7 +85,7 @@ public class WebConfig implements WebMvcConfigurer {
                 context.addConstraint(securityConstraint);
             }
         };
-        tomcatServletWebServerFactory.addAdditionalTomcatConnectors(redirectConnector());
+        tomcatServletWebServerFactory.addAdditionalConnectors(redirectConnector());
         return tomcatServletWebServerFactory;
     }
 

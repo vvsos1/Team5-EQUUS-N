@@ -49,3 +49,4 @@ application-dev.yml
 
 ### HTTPS 인증서 ###
 *.p12
+/logs/

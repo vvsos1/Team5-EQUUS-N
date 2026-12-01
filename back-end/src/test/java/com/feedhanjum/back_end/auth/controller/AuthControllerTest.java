@@ -1,6 +1,6 @@
 package com.feedhanjum.back_end.auth.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.feedhanjum.back_end.auth.controller.dto.request.LoginRequest;
 import com.feedhanjum.back_end.auth.controller.dto.request.MemberSignupRequest;
 import com.feedhanjum.back_end.auth.controller.dto.response.MemberSignupResponse;
