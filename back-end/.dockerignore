@@ -1,0 +1,12 @@
+**
+!gradlew
+!build.gradle
+!settings.gradle
+!gradle/
+!gradle/**
+!src/
+!src/main/
+!src/main/**
+src/main/resources/application-dev.*
+src/main/resources/application-prod.*
+src/main/resources/*.p12
