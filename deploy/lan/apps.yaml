@@ -24,6 +24,11 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: prod,lan
+            - name: APP_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: APP_DB_PASSWORD
           envFrom:
             - secretRef:
                 name: app-secrets

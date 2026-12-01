@@ -7,9 +7,11 @@ server:
 
 spring:
   datasource:
-    url: jdbc:mysql://mysql:3306/feedhanjum
+    url: jdbc:postgresql://pgbouncer:5432/feedhanjum?prepareThreshold=0
     username: feedhanjum
-    password: ${MYSQL_PASSWORD}
+    password: ${APP_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
   jpa:
     hibernate:
       ddl-auto: update

@@ -5,3 +5,7 @@ resources:
   - namespace.yaml
   - apps.yaml
   - dependencies.yaml
+configMapGenerator:
+  - name: postgres-init
+    files:
+      - 10-feedhanjum.sql=postgres-init.sql

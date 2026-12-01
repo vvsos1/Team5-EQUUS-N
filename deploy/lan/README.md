@@ -11,7 +11,7 @@ bash deploy/lan/deploy.sh
 sudo k3s kubectl -n feedhanjum get pods,svc,pvc
 ```
 
-배포 스크립트는 처음 실행할 때 MySQL 암호와 Web Push 키를 생성해 Kubernetes Secret에 넣는다. 다시 실행하면 기존 Secret과 MySQL PVC를 사용한다. MySQL은 이 배포에서 생성한 새 데이터베이스를 사용한다.
+배포 스크립트는 처음 실행할 때 PostgreSQL 관리자·앱 계정의 암호와 Web Push 키를 생성해 Kubernetes Secret에 넣는다. 다시 실행하면 기존 Secret과 PostgreSQL PVC를 사용한다. 백엔드는 PgBouncer의 트랜잭션 풀을 통해 PostgreSQL에 접속한다.
 
 ## LAN 접속
 
@@ -32,4 +32,4 @@ sudo k3s kubectl -n feedhanjum port-forward --address 172.30.1.84 svc/frontend 1
 sudo ufw delete allow in on wlx588694f07974 from 172.30.1.40 to 172.30.1.84 port 18080 proto tcp
 ```
 
-`feedhanjum` 네임스페이스에는 애플리케이션, 내부 전용 Service, 검증용 데이터가 있다. MySQL PVC는 노드의 로컬 스토리지에 있으며 PVC나 네임스페이스를 삭제하기 전에 필요한 데이터의 백업을 확인한다.
+`feedhanjum` 네임스페이스에는 애플리케이션, 내부 전용 Service, 검증용 데이터가 있다. PostgreSQL PVC는 노드의 로컬 스토리지에 있다. 기존 MySQL 배포에서 전환한 경우 PostgreSQL과 백엔드를 검증한 뒤 사용하지 않는 MySQL 리소스를 정리한다. 기존 데이터가 있다면 삭제 전에 별도로 백업하거나 이전한다.
