@@ -2,6 +2,8 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: feedhanjum-schema-manual
+  labels:
+    feedhanjum-deploy-phase: schema
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 180
@@ -9,12 +11,22 @@ spec:
   template:
     spec:
       automountServiceAccountToken: false
+      volumes:
+        - name: spring-config
+          configMap:
+            name: feedhanjum-spring
       restartPolicy: Never
       containers:
         - name: schema
           image: feedhanjum-backend:lan
           imagePullPolicy: Never
+          volumeMounts:
+            - name: spring-config
+              mountPath: /etc/feedhanjum
+              readOnly: true
           env:
+            - name: SPRING_CONFIG_LOCATION
+              value: file:/etc/feedhanjum/
             - name: SPRING_PROFILES_ACTIVE
               value: lan,schema
             - name: APP_DB_PASSWORD

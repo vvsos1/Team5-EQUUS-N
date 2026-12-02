@@ -6,4 +6,6 @@ resources:
   - apps
   - data
   - observability
+  - runtime
+  - schema
   - worker.yaml

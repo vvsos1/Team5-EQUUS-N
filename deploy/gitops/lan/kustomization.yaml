@@ -3,7 +3,6 @@ kind: Kustomization
 namespace: feedhanjum
 resources:
   - ../../lan
-  - ../../lan/schema
   - secrets
 images:
   - name: feedhanjum-backend
@@ -37,7 +36,7 @@ patches:
           argocd.argoproj.io/sync-wave: "-20"
   - target:
       kind: ConfigMap
-      name: postgres-init
+      name: postgres-init|feedhanjum-spring
     patch: |-
       - op: add
         path: /metadata/annotations

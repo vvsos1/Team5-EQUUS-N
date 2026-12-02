@@ -45,10 +45,11 @@ fi
 
 "${kubectl[@]}" apply -k deploy/lan/data
 "${kubectl[@]}" apply -k deploy/lan/observability
+"${kubectl[@]}" apply -k deploy/lan/runtime
 "${kubectl[@]}" rollout status deployment/postgres --timeout=300s
 "${kubectl[@]}" rollout status deployment/pgbouncer --timeout=180s
 "${kubectl[@]}" delete job feedhanjum-schema-manual --ignore-not-found
-schema_job=$("${kubectl[@]}" create -k deploy/lan/schema -o name)
+schema_job=$("${kubectl[@]}" create -k deploy/lan -l feedhanjum-deploy-phase=schema -o name)
 if ! "${kubectl[@]}" wait --for=condition=complete "$schema_job" --timeout=210s; then
   "${kubectl[@]}" logs "$schema_job" --all-containers --tail=100 || true
   exit 1
@@ -56,7 +57,7 @@ fi
 
 # Retire every pre-upgrade API pod before starting the scheduler on a separate pod.
 previous_backends=$("${kubectl[@]}" get pods -l app=backend -o name)
-"${kubectl[@]}" apply -k deploy/lan/apps
+"${kubectl[@]}" apply -k deploy/lan -l feedhanjum-deploy-phase=web
 "${kubectl[@]}" rollout restart deployment/backend deployment/frontend
 "${kubectl[@]}" rollout status deployment/backend --timeout=300s
 "${kubectl[@]}" rollout status deployment/frontend --timeout=180s
@@ -65,7 +66,7 @@ while IFS= read -r pod; do
     "${kubectl[@]}" wait --for=delete "$pod" --timeout=70s
   fi
 done <<< "$previous_backends"
-"${kubectl[@]}" apply -f deploy/lan/worker.yaml
+"${kubectl[@]}" apply -k deploy/lan -l feedhanjum-deploy-phase=worker
 "${kubectl[@]}" rollout restart deployment/backend-worker
 for deployment in backend-worker otel-collector loki mimir tempo grafana; do
   "${kubectl[@]}" rollout status "deployment/$deployment" --timeout=300s

@@ -12,6 +12,8 @@ java {
     }
 }
 
+sourceSets.main.resources.srcDir('../deploy/lan/runtime/spring')
+
 configurations {
     otelAgent
     compileOnly {

@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend
+  labels:
+    feedhanjum-deploy-phase: web
 spec:
   replicas: 1
   selector:
@@ -13,10 +15,23 @@ spec:
         app: frontend
     spec:
       automountServiceAccountToken: false
+      volumes:
+        - name: frontend-config
+          configMap:
+            name: feedhanjum-nginx
       containers:
         - name: frontend
           image: feedhanjum-frontend:lan
           imagePullPolicy: Never
+          volumeMounts:
+            - name: frontend-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: frontend-config
+              mountPath: /usr/share/nginx/html/runtime-config.js
+              subPath: runtime-config.js
+              readOnly: true
           ports:
             - containerPort: 8080
           readinessProbe:
@@ -34,6 +49,8 @@ apiVersion: v1
 kind: Service
 metadata:
   name: frontend
+  labels:
+    feedhanjum-deploy-phase: web
 spec:
   selector:
     app: frontend

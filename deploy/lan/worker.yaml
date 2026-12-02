@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend-worker
+  labels:
+    feedhanjum-deploy-phase: worker
 spec:
   replicas: 1
   strategy:
@@ -15,15 +17,25 @@ spec:
         app: backend-worker
     spec:
       automountServiceAccountToken: false
+      volumes:
+        - name: spring-config
+          configMap:
+            name: feedhanjum-spring
       terminationGracePeriodSeconds: 60
       containers:
         - name: backend
           image: feedhanjum-backend:lan
           imagePullPolicy: Never
+          volumeMounts:
+            - name: spring-config
+              mountPath: /etc/feedhanjum
+              readOnly: true
           ports:
             - name: management
               containerPort: 8081
           env:
+            - name: SPRING_CONFIG_LOCATION
+              value: file:/etc/feedhanjum/
             - name: SPRING_PROFILES_ACTIVE
               value: lan,worker
             - name: JAVA_TOOL_OPTIONS

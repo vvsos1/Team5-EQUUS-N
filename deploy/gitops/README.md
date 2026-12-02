@@ -2,6 +2,8 @@
 
 GitHub Actions가 프런트엔드와 백엔드 이미지를 GHCR에 빌드하고 digest를 출력한다. 배포할 digest는 LAN 오버레이에 커밋한다. Argo CD는 `modernize/k3s-lan` 브랜치의 오버레이를 읽고 `feedhanjum` 네임스페이스에 동기화한다.
 
+Spring 설정 파일은 API, 워커, 스키마 Job에 ConfigMap으로 마운트한다. Nginx 설정과 브라우저에 공개되는 런타임 값도 별도의 ConfigMap으로 마운트한다. 두 이미지에는 이 설정 파일이 들어가지 않으며, 자격 증명은 기존 Secret을 통해 주입한다.
+
 ## 컨트롤러 설치
 
 저장소 루트에서 K3s 서버의 관리자 계정으로 실행한다.

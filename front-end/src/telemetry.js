@@ -7,11 +7,10 @@ import { resourceFromAttributes } from '@opentelemetry/resources';
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs';
 import { AggregationType, MeterProvider, PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { BatchSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
+import { telemetryPath } from './constants/domain.js';
 
 const requestDurationName = 'feedhanjum.browser.request.duration';
-const telemetry = import.meta.env.VITE_OTLP_PATH
-  ? createTelemetry(import.meta.env.VITE_OTLP_PATH)
-  : undefined;
+const telemetry = telemetryPath ? createTelemetry(telemetryPath) : undefined;
 
 function createTelemetry(path) {
   const endpoint = new URL(path, window.location.origin).href;

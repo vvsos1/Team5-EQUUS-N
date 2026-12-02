@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: feedhanjum-spring
+    files:
+      - spring/application.yml
+      - spring/application-lan.yml
+      - spring/application-schema.yml
+      - spring/application-worker.yml
+  - name: feedhanjum-nginx
+    files:
+      - nginx.conf
+      - runtime-config.js
