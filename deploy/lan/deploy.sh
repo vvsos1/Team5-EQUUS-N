@@ -47,7 +47,8 @@ fi
 "${kubectl[@]}" apply -k deploy/lan/observability
 "${kubectl[@]}" rollout status deployment/postgres --timeout=300s
 "${kubectl[@]}" rollout status deployment/pgbouncer --timeout=180s
-schema_job=$("${kubectl[@]}" create -f deploy/lan/schema-job.yaml -o name)
+"${kubectl[@]}" delete job feedhanjum-schema-manual --ignore-not-found
+schema_job=$("${kubectl[@]}" create -k deploy/lan/schema -o name)
 if ! "${kubectl[@]}" wait --for=condition=complete "$schema_job" --timeout=210s; then
   "${kubectl[@]}" logs "$schema_job" --all-containers --tail=100 || true
   exit 1

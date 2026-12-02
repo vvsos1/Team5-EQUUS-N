@@ -12,7 +12,7 @@ Ubuntu 서버의 Docker, K3s, 기본 `local-path` StorageClass를 사용한다. 
 | `data/` | PostgreSQL과 초기화 SQL, PgBouncer, Redis |
 | `observability/` | Collector, Loki, Mimir, Tempo, Grafana와 데이터 소스·대시보드·알림 설정 |
 | `worker.yaml` | 백엔드 예약 작업을 실행하는 워커 1개 |
-| `schema-job.yaml` | 배포 스크립트에서 실행하는 PostgreSQL 스키마 준비 Job |
+| `schema/` | 배포 스크립트에서 실행하는 PostgreSQL 스키마 준비 Job |
 
 ## 배포
 

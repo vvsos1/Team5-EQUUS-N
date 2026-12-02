@@ -1,0 +1,92 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: feedhanjum
+resources:
+  - ../../lan
+  - ../../lan/schema
+  - secrets
+images:
+  - name: feedhanjum-backend
+    newName: ghcr.io/vvsos1/team5-equus-n-backend
+    newTag: bootstrap-required
+  - name: feedhanjum-frontend
+    newName: ghcr.io/vvsos1/team5-equus-n-frontend
+    newTag: bootstrap-required
+patches:
+  - patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: feedhanjum
+      $patch: delete
+  - target:
+      kind: Deployment
+      name: postgres|pgbouncer|redis
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-20"
+  - target:
+      kind: Service
+      name: postgres|pgbouncer|redis
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-20"
+  - target:
+      kind: ConfigMap
+      name: postgres-init
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "-20"
+  - target:
+      kind: PersistentVolumeClaim
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  - target:
+      kind: PersistentVolumeClaim
+      name: postgres-data
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-wave
+        value: "-20"
+  - target:
+      kind: Deployment
+      name: backend|backend-worker|frontend
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+  - target:
+      kind: Deployment
+      name: backend-worker
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-wave: "10"
+  - target:
+      kind: Job
+      name: feedhanjum-schema-manual
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: feedhanjum-schema
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/hook: Sync
+          argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+          argocd.argoproj.io/sync-wave: "-10"
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+      - op: remove
+        path: /spec/ttlSecondsAfterFinished

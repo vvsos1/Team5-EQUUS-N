@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: feedhanjum
+  namespace: argocd
+spec:
+  project: feedhanjum
+  source:
+    repoURL: https://github.com/vvsos1/Team5-EQUUS-N.git
+    targetRevision: modernize/k3s-lan
+    path: deploy/gitops/lan
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: feedhanjum
