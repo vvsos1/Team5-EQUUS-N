@@ -2,6 +2,16 @@
 
 Ubuntu 서버의 Docker, K3s, 기본 `local-path` StorageClass를 사용한다. 앱 두 이미지의 빌드 런타임은 Java 27과 Node.js 26이다. 컨테이너 이미지는 서버에서 빌드해 K3s의 이미지 저장소로 가져온다.
 
+## Kustomize 구성
+
+`deploy/lan/kustomization.yaml`이 `feedhanjum` 네임스페이스와 아래 구성을 합친다.
+
+| 경로 | 구성 |
+| --- | --- |
+| `apps/` | 프런트엔드, Spring `lan` 프로필을 사용하는 백엔드, Mailpit |
+| `data/` | PostgreSQL과 초기화 SQL, PgBouncer, Redis |
+| `observability/` | Collector, Loki, Mimir, Tempo, Grafana와 데이터 소스·대시보드·알림 설정 |
+
 ## 배포
 
 저장소 루트에서 실행한다.
@@ -12,6 +22,14 @@ sudo k3s kubectl -n feedhanjum get pods,svc,pvc
 ```
 
 배포 스크립트는 처음 실행할 때 PostgreSQL 관리자·앱 계정의 암호와 Web Push 키를 생성해 Kubernetes Secret에 넣는다. 다시 실행하면 기존 Secret과 PostgreSQL PVC를 사용한다. 백엔드는 `lan` Spring 프로필을 사용하고 PgBouncer의 트랜잭션 풀을 통해 PostgreSQL에 접속한다.
+
+서버에서 현재 배포와 저장소 설정의 차이를 미리 보려면 실행한다.
+
+```bash
+sudo k3s kubectl diff -k deploy/lan
+```
+
+앱 이미지와 Secret이 이미 준비된 환경에서 매니페스트 변경만 적용하려면 `sudo k3s kubectl apply -k deploy/lan`을 실행한다.
 
 ## LAN 접속
 
