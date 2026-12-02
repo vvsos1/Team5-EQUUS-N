@@ -27,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @RequiredArgsConstructor
 @Service
@@ -63,7 +62,6 @@ public class FeedbackService {
                 .build();
         feedbackRepository.save(feedback);
         eventPublisher.publishEvent(new FrequentFeedbackCreatedEvent(feedback.getId()));
-        eventPublisher.publishEvent(new FeedbackReceivedEvent(receiverId));
         eventPublisher.publishEvent(new FeedbackSentEvent(senderId));
         return feedback;
 
@@ -119,7 +117,6 @@ public class FeedbackService {
         feedbackRepository.save(feedback);
         regularFeedbackRequestRepository.delete(regularFeedbackRequest);
         eventPublisher.publishEvent(new RegularFeedbackCreatedEvent(feedback.getId()));
-        eventPublisher.publishEvent(new FeedbackReceivedEvent(receiverId));
         eventPublisher.publishEvent(new FeedbackSentEvent(senderId));
         return feedback;
     }
@@ -230,18 +227,6 @@ public class FeedbackService {
         return feedbackQueryRepository.findSentFeedbackCount(id);
     }
 
-
-    @Transactional(readOnly = true)
-    public void createFeedbackReports(Map<Long, Long> feedbackCreatedCounter) {
-        for (Map.Entry<Long, Long> entry : feedbackCreatedCounter.entrySet()) {
-            Long key = entry.getKey();
-            Long value = entry.getValue();
-            Long count = feedbackQueryRepository.findReceivedFeedbackCount(key);
-            if (count >= 10 && count - value < 10) {
-                eventPublisher.publishEvent(new FeedbackReportCreatedEvent(key));
-            }
-        }
-    }
 
     @Transactional
     public void removeFeedbackRequest(Long memberId, Long teamId) {

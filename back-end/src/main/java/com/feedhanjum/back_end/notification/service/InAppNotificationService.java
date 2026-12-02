@@ -5,7 +5,6 @@ import com.feedhanjum.back_end.core.event.EventPublisher;
 import com.feedhanjum.back_end.core.repository.JobRecordRepository;
 import com.feedhanjum.back_end.feedback.domain.Feedback;
 import com.feedhanjum.back_end.feedback.event.FeedbackLikedEvent;
-import com.feedhanjum.back_end.feedback.event.FeedbackReportCreatedEvent;
 import com.feedhanjum.back_end.feedback.event.FrequentFeedbackCreatedEvent;
 import com.feedhanjum.back_end.feedback.event.RegularFeedbackCreatedEvent;
 import com.feedhanjum.back_end.feedback.repository.FeedbackRepository;
@@ -38,6 +37,8 @@ import java.util.*;
 @RequiredArgsConstructor
 @Service
 public class InAppNotificationService {
+    private static final int REPORT_MINIMUM_FEEDBACK = 10;
+    private static final int REPORT_BATCH_SIZE = 100;
     private final InAppNotificationRepository inAppNotificationRepository;
     private final InAppNotificationQueryRepository inAppNotificationQueryRepository;
     private final MemberRepository memberRepository;
@@ -147,15 +148,17 @@ public class InAppNotificationService {
     }
 
     @Transactional
-    public void createNotification(FeedbackReportCreatedEvent event) {
-        Long receiverId = event.receiverId();
-
-        Member receiver = memberRepository.findById(receiverId)
-                .orElseThrow(EntityNotFoundException::new);
-
-        InAppNotification notification = new FeedbackReportCreateNotification(receiver);
-        inAppNotificationRepository.save(notification);
-        eventPublisher.publishEvent(new InAppNotificationCreatedEvent(notification.getId()));
+    public void createFeedbackReportNotifications() {
+        for (Long receiverId : inAppNotificationQueryRepository.findReceiversAwaitingFeedbackReport(
+                REPORT_MINIMUM_FEEDBACK, REPORT_BATCH_SIZE)) {
+            Member receiver = memberRepository.findByIdForUpdate(receiverId).orElse(null);
+            if (receiver == null || inAppNotificationRepository.existsByReceiverIdAndType(
+                    receiverId, NotificationType.FEEDBACK_REPORT_CREATE)) {
+                continue;
+            }
+            InAppNotification notification = inAppNotificationRepository.save(new FeedbackReportCreateNotification(receiver));
+            eventPublisher.publishEvent(new InAppNotificationCreatedEvent(notification.getId()));
+        }
     }
 
     @Transactional

@@ -4,11 +4,15 @@ import com.feedhanjum.back_end.core.domain.JobRecord;
 import com.feedhanjum.back_end.core.event.EventPublisher;
 import com.feedhanjum.back_end.core.repository.JobRecordRepository;
 import com.feedhanjum.back_end.feedback.domain.Feedback;
+import com.feedhanjum.back_end.feedback.domain.FeedbackFeeling;
 import com.feedhanjum.back_end.feedback.domain.FeedbackType;
+import com.feedhanjum.back_end.feedback.infra.FeedbackReportCreateScheduler;
+import com.feedhanjum.back_end.feedback.repository.FeedbackRepository;
 import com.feedhanjum.back_end.member.domain.Member;
 import com.feedhanjum.back_end.member.repository.MemberRepository;
 import com.feedhanjum.back_end.notification.domain.FeedbackReceiveNotification;
 import com.feedhanjum.back_end.notification.domain.InAppNotification;
+import com.feedhanjum.back_end.notification.domain.NotificationType;
 import com.feedhanjum.back_end.notification.domain.UnreadFeedbackExistNotification;
 import com.feedhanjum.back_end.notification.event.InAppNotificationCreatedEvent;
 import com.feedhanjum.back_end.notification.repository.InAppNotificationQueryRepository;
@@ -68,6 +72,10 @@ class InAppNotificationServiceIntegrationTest {
     private MemberRepository memberRepository;
     @Autowired
     private TeamRepository teamRepository;
+    @Autowired
+    private FeedbackRepository feedbackRepository;
+    @Autowired
+    private FeedbackReportCreateScheduler feedbackReportScheduler;
     private Member receiver;
     private Team team;
     private Member sender1;
@@ -101,6 +109,29 @@ class InAppNotificationServiceIntegrationTest {
         FeedbackReceiveNotification notification = new FeedbackReceiveNotification(feedbackWithId);
         ReflectionTestUtils.setField(notification, "createdAt", createdAt);
         return notification;
+    }
+
+    @Test
+    void createsOneReportNotificationFromPersistedFeedback() {
+        for (int i = 0; i < 9; i++) {
+            saveFeedback();
+        }
+        feedbackReportScheduler.createFeedbackReport();
+        assertThat(inAppNotificationRepository.findAllByReceiverIdAndType(
+                receiver.getId(), NotificationType.FEEDBACK_REPORT_CREATE)).isEmpty();
+
+        saveFeedback();
+        feedbackReportScheduler.createFeedbackReport();
+        feedbackReportScheduler.createFeedbackReport();
+
+        assertThat(inAppNotificationRepository.findAllByReceiverIdAndType(
+                receiver.getId(), NotificationType.FEEDBACK_REPORT_CREATE)).hasSize(1);
+    }
+
+    private void saveFeedback() {
+        FeedbackFeeling feeling = FeedbackFeeling.POSITIVE;
+        feedbackRepository.save(new Feedback(FeedbackType.IDENTIFIED, feeling,
+                feeling.getObjectiveFeedbacks().subList(0, 1), "", sender1, receiver, team));
     }
 
     @Test

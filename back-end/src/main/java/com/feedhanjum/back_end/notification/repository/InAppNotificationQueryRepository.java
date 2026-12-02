@@ -1,6 +1,8 @@
 package com.feedhanjum.back_end.notification.repository;
 
+import com.feedhanjum.back_end.feedback.domain.QFeedback;
 import com.feedhanjum.back_end.notification.domain.*;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -14,6 +16,21 @@ import java.util.Optional;
 public class InAppNotificationQueryRepository {
     private final JPAQueryFactory queryFactory;
     private final QInAppNotification notification = QInAppNotification.inAppNotification;
+
+    public List<Long> findReceiversAwaitingFeedbackReport(int minimumFeedback, int batchSize) {
+        QFeedback feedback = QFeedback.feedback;
+        return queryFactory.select(feedback.receiver.id)
+                .from(feedback)
+                .where(JPAExpressions.selectOne().from(notification)
+                        .where(notification.receiverId.eq(feedback.receiver.id),
+                                notification.type.eq(NotificationType.FEEDBACK_REPORT_CREATE))
+                        .notExists())
+                .groupBy(feedback.receiver.id)
+                .having(feedback.id.count().goe(minimumFeedback))
+                .orderBy(feedback.receiver.id.asc())
+                .limit(batchSize)
+                .fetch();
+    }
 
     public List<InAppNotification> getInAppNotifications(Long receiverId) {
         return queryFactory.

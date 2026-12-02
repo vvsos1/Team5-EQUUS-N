@@ -1,5 +1,6 @@
 server:
   port: 8080
+  shutdown: graceful
   request:
     header:
       forwarded:
@@ -22,7 +23,9 @@ spring:
       maximum-pool-size: 5
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+  lifecycle:
+    timeout-per-shutdown-phase: 25s
   data:
     redis:
       host: redis
@@ -65,3 +68,7 @@ logging:
     name: /tmp/feedhanjum.log
   level:
     org.springframework.web.filter.CommonsRequestLoggingFilter: "OFF"
+
+feedhanjum:
+  scheduling:
+    enabled: false

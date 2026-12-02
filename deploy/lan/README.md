@@ -11,6 +11,8 @@ Ubuntu 서버의 Docker, K3s, 기본 `local-path` StorageClass를 사용한다. 
 | `apps/` | 프런트엔드, Spring `lan` 프로필을 사용하는 백엔드, Mailpit |
 | `data/` | PostgreSQL과 초기화 SQL, PgBouncer, Redis |
 | `observability/` | Collector, Loki, Mimir, Tempo, Grafana와 데이터 소스·대시보드·알림 설정 |
+| `worker.yaml` | 백엔드 예약 작업을 실행하는 워커 1개 |
+| `schema-job.yaml` | 배포 스크립트에서 실행하는 PostgreSQL 스키마 준비 Job |
 
 ## 배포
 
@@ -29,7 +31,22 @@ sudo k3s kubectl -n feedhanjum get pods,svc,pvc
 sudo k3s kubectl diff -k deploy/lan
 ```
 
-앱 이미지와 Secret이 이미 준비된 환경에서 매니페스트 변경만 적용하려면 `sudo k3s kubectl apply -k deploy/lan`을 실행한다.
+API와 워커 전환을 끝내고 앱 이미지·Secret·스키마가 준비된 환경에서 매니페스트만 변경하려면 `sudo k3s kubectl apply -k deploy/lan`을 실행한다.
+
+## API 복제본과 워커
+
+`backend` Service는 API Pod 2개로 트래픽을 보낸다. 두 Pod는 기존 Redis 세션과 PostgreSQL을 공유한다. API 롤링 업데이트에서는 기존 Pod가 요청을 마칠 시간을 주고, 새 Pod가 준비된 뒤 교체한다.
+
+`backend-worker`는 API와 같은 이미지의 `lan,worker` 프로필을 사용한다. 일정 종료, 미확인 피드백 알림, 피드백 리포트 알림을 실행하며 8081번 포트에서 상태를 확인한다. 리포트 알림은 저장된 피드백이 10개 이상이고 같은 알림이 없는 수신자에게 생성된다.
+
+첫 설치와 이미지 업데이트에는 배포 스크립트를 사용한다. 스크립트는 PostgreSQL과 PgBouncer 준비를 기다린 뒤 단일 Job에서 Hibernate 스키마 업데이트를 실행한다. API와 워커는 스키마를 검증한 뒤 시작한다. 첫 전환에서는 이전 API Pod 종료를 확인한 뒤 워커를 시작한다.
+
+```bash
+sudo k3s kubectl -n feedhanjum get deployments backend backend-worker
+sudo k3s kubectl -n feedhanjum get endpointslices -l kubernetes.io/service-name=backend
+```
+
+API 복제본 수는 `apps/backend.yaml`에서 관리한다. 각 API Pod의 Hikari 최대 연결은 5개, 워커는 2개, PgBouncer의 최대 클라이언트 연결은 50개다. 복제본을 더 늘릴 때는 롤링 업데이트 중 추가 Pod와 스키마 Job의 연결도 계산에 포함한다. 현재 배포 스크립트는 단일 노드의 K3s 이미지 저장소를 사용한다.
 
 ## LAN 접속
 
