@@ -1,9 +1,17 @@
 server:
   port: 8080
+  request:
+    header:
+      forwarded:
+        strategy: none
   ssl:
     enabled: false
   http:
     redirect-to-https: false
+  servlet:
+    session:
+      cookie:
+        same-site: lax
 
 spring:
   datasource:
@@ -28,11 +36,14 @@ spring:
     openai:
       base-url: http://127.0.0.1:9
       api-key: lan-validation
+      chat:
+        options:
+          model: gpt-4o-mini
 
 google:
   client-id: lan-validation
   client-secret: lan-validation
-  redirect-uri: http://localhost
+  redirect-uri: /login/google
 
 webpush:
   subject: mailto:admin@example.com

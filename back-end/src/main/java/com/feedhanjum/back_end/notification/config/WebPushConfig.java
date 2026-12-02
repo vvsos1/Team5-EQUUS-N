@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Profile;
 import java.security.GeneralSecurityException;
 import java.security.Security;
 
-@Profile({"dev", "prod"})
+@Profile({"dev", "prod", "lan"})
 @Configuration
 public class WebPushConfig {
 

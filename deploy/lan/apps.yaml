@@ -23,7 +23,7 @@ spec:
             - containerPort: 8080
           env:
             - name: SPRING_PROFILES_ACTIVE
-              value: prod,lan
+              value: lan
             - name: JAVA_TOOL_OPTIONS
               value: "-javaagent:/app/opentelemetry-javaagent.jar"
             - name: OTEL_SERVICE_NAME
