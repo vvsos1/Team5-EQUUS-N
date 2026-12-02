@@ -38,7 +38,7 @@ k3s kubectl -n feedhanjum annotate secret app-secrets postgres-credentials grafa
 
 1. 공개 브랜치에서 도달 가능한 Git 이력에 평문 자격 증명이 있는지 확인한다. 노출된 자격 증명은 교체하고, 공개할 이력에서 해당 값을 제거한다.
 2. 브랜치를 게시하고 Actions의 `Build LAN images` 실행 요약에서 두 digest를 가져온다. GHCR 패키지 공개 범위는 저장소 공개 범위와 별도로 관리한다. 비공개 패키지라면 워크로드와 스키마 Job에 클러스터의 읽기 전용 `imagePullSecrets`를 설정한다.
-3. `deploy/gitops/lan/kustomization.yaml`의 두 `newTag: bootstrap-required`를 각 이미지의 `digest: sha256:…`로 바꾸고 커밋한다. API, 워커와 스키마 Job은 같은 백엔드 digest를 사용한다.
+3. `deploy/gitops/lan/kustomization.yaml`의 두 `digest: sha256:…`를 배포할 이미지 digest로 갱신하고 커밋한다. API, 워커와 스키마 Job은 같은 백엔드 digest를 사용한다.
 4. 첫 전환 전 PostgreSQL 데이터를 백업한다. 현재 배포가 API와 스케줄러를 한 Pod에서 실행하는 버전이면 유지보수 시간에 아래처럼 기존 백엔드를 먼저 내리고 종료를 확인한다. 새 API와 워커 전환 중 두 스케줄러가 동시에 작동하는 상황을 피할 수 있다.
 
    ```bash

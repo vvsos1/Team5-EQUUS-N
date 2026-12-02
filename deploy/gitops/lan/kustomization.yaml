@@ -7,10 +7,10 @@ resources:
 images:
   - name: feedhanjum-backend
     newName: ghcr.io/vvsos1/team5-equus-n-backend
-    newTag: bootstrap-required
+    digest: sha256:0f82362977b5847551cce7faf3b3eb46e71275af839e131beb2955a1f2adc970
   - name: feedhanjum-frontend
     newName: ghcr.io/vvsos1/team5-equus-n-frontend
-    newTag: bootstrap-required
+    digest: sha256:40371933ceebb5b040e3cbd1035497005e86219ec831d85a6453b87fdd9e7e78
 patches:
   - patch: |-
       apiVersion: v1
